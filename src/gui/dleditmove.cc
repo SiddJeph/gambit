@@ -207,23 +207,15 @@ void EditMoveDialog::OnOK(wxCommandEvent &p_event)
     p_event.Skip();
     return;
   }
-  auto probs = m_actionSheet->GetActionProbs();
-  if (std::any_of(probs.begin(), probs.end(),
-                  [](const Number &p) { return static_cast<Rational>(p) < Rational(0); })) {
-    wxMessageBox("Action probabilities must be non-negative numbers.", "Error");
-    return;
+  try {
+    ValidateDistribution(m_actionSheet->GetActionProbs());
   }
-  if (std::accumulate(probs.begin(), probs.end(), Rational(0),
-                      [](const Rational &s, const Number &p) {
-                        return s + static_cast<Rational>(p);
-                      }) != Rational(1)) {
-    p_event.Skip();
-  }
-  else {
-    wxRichMessageDialog(this, "Action probabilities must sum to exactly one", "Error",
+  catch (ValueException &) {
+    wxRichMessageDialog(this, "Probabilities must be nonnegative numbers summing to one.", "Error",
                         wxOK | wxCENTRE | wxICON_ERROR)
         .ShowModal();
   }
+  p_event.Skip();
 }
 
 int EditMoveDialog::NumActions() const { return m_actionSheet->NumActions(); }
