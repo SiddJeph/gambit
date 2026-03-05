@@ -8,7 +8,6 @@ import itertools
 import pathlib
 import string
 import subprocess
-import sys
 import typing
 
 import pygambit as gbt
@@ -180,22 +179,6 @@ def _solution_to_profile(game: gbt.Game, entry: dict) -> gbt.MixedStrategyProfil
     return profile
 
 
-def _format_support(support, label: str) -> str:
-    strings = ["".join(str(int(strategy in support)) for strategy in player.strategies)
-               for player in support.game.players]
-    return label + "," + ",".join(strings)
-
-
-def _format_profile(profile: gbt.MixedStrategyProfileDouble, label: str,
-                    decimals: int = 6) -> str:
-    """Render the mixed strategy profile `profile` to a one-line string with the given
-    `label`.
-    """
-    return (f"{label}," +
-            ",".join(["{p:.{decimals}f}".format(p=profile[s], decimals=decimals)
-                      for player in profile.game.players for s in player.strategies]))
-
-
 def _profile_from_support(support: gbt.StrategySupportProfile) -> gbt.MixedStrategyProfileDouble:
     """Construct a mixed strategy profile corresponding to the (pure strategy) equilibrium
     on `support`.
@@ -245,21 +228,3 @@ def phcpack_solve(game: gbt.Game, phcpack_path: pathlib.Path | str,
         for support in gbt.nash.possible_nash_supports(game)
         for eqm in _solve_support(support, phcpack_path, maxregret, negtol)
     ]
-
-
-def _read_game(fn: str) -> gbt.Game:
-    for reader in [gbt.read_efg, gbt.read_nfg, gbt.read_agg]:
-        try:
-            return reader(fn)
-        except Exception:
-            pass
-    raise OSError(f"Unable to read or parse {fn}")
-
-
-def main():
-    game = _read_game(sys.argv[1])
-    phcpack_solve(game, "./phc", maxregret=1.0e-6)
-
-
-if __name__ == "__main__":
-    main()
