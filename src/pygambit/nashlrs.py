@@ -44,7 +44,7 @@ def lrsnash_solve(game: gbt.Game,
         result = subprocess.run([lrsnash_path, infn], encoding="utf-8",
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode != 0:
-            raise ValueError(f"PHC run failed with return code {result.returncode}")
+            raise ValueError(f"lrsnash run failed with return code {result.returncode}")
         return _parse_lrs_output(game, result.stdout)
 
 
